@@ -5,7 +5,8 @@ import { useCountdown } from '../hooks/useCountdown'
 import { AnimatePresence, motion } from 'motion/react'
 import { AnimatedNumber, spring } from '../lib/motion'
 import { areNeighbors, cleanWord, findPath, pointsFor, wordFromPath } from '../lib/boggle'
-import Stage3D from '../components/stage/Stage3D'
+import AutoStage from '../components/stage/AutoStage'
+import BoggleFlat from './flat/BoggleFlat'
 import { Panel, Plates, StageLayout } from '../components/stage/hud'
 import { cssColor } from '../lib/three/kit'
 
@@ -225,7 +226,7 @@ function Play({ room, me, send, colorOf }) {
     <StageLayout
       stageRef={stageRef}
       sky="linear-gradient(#F1EAF6, #D9CBE6)"
-      stage={<Stage3D ref={stageRef} load={load} state={state} onPick={onPick} label="Caja de dados de letras en 3D" />}
+      stage={<AutoStage flat={BoggleFlat} ref={stageRef} load={load} state={state} onPick={onPick} label="Caja de dados de letras en 3D" />}
       top={
         <>
           <Plates players={plates} />

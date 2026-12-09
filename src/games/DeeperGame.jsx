@@ -7,7 +7,8 @@ import { AnimatePresence, motion } from 'motion/react'
 import { softSpring, spring } from '../lib/motion'
 import { EndActions } from '../components/EndActions'
 import { LEVELS, LEVEL_META, WILDCARD_META } from '../lib/deeper'
-import Stage3D from '../components/stage/Stage3D'
+import AutoStage from '../components/stage/AutoStage'
+import CardsFlat from './flat/CardsFlat'
 import { Panel, StageLayout, useViewKeys } from '../components/stage/hud'
 import { cssColor } from '../lib/three/kit'
 
@@ -146,7 +147,7 @@ function Cards({ game, me, send, colorOf }) {
       <StageLayout
         stageRef={stageRef}
         sky="linear-gradient(#EFE6EC, #D5C3CF)"
-        stage={<Stage3D ref={stageRef} load={load} state={state} label="Mesa de cartas de Más cerca en 3D" />}
+        stage={<AutoStage flat={CardsFlat} ref={stageRef} load={load} state={state} label="Mesa de cartas de Más cerca en 3D" />}
         top={
           <>
             <div className="pointer-events-auto rounded-2xl bg-paper/90 p-1.5 shadow-sm backdrop-blur">

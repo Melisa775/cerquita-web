@@ -3,14 +3,16 @@
  * player plates, the "what now" banner, dice, view buttons, an error toast
  * and modal sheets. Purely informative pieces let taps through to the board.
  */
-import { Fragment, cloneElement, isValidElement, useEffect, useRef, useState } from 'react'
+import { Children, Fragment, cloneElement, isValidElement, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { animate } from 'animejs'
 import { AnimatedNumber, softSpring, spring } from '../../lib/motion'
 import { isMuted, onMuteChange, setMuted } from '../../lib/sound'
+import { useIsPhone } from './flat'
 
 /** 3D stage on the left (with HUD on top), side panel on the right; stacked on phones. */
 export function StageLayout({ stage, top, bottom, aside, overlay, sky = 'linear-gradient(#BFE3F2, #8FCBE8)', stageRef }) {
+  const phone = useIsPhone() // phones get flat boards: no camera to move
   // measure what the HUD really covers (it changes with the phone, the text and
   // the buttons on screen) so the board can fit in the free part
   const topRef = useRef(null)
@@ -36,9 +38,13 @@ export function StageLayout({ stage, top, bottom, aside, overlay, sky = 'linear-
     if (bottomRef.current) ro.observe(bottomRef.current)
     return () => ro.disconnect()
   }, [])
-  // only components get it (not a fragment or a plain tag)
-  const takesInsets = isValidElement(stage) && stage.type !== Fragment && typeof stage.type !== 'string'
-  const stageEl = takesInsets ? cloneElement(stage, { insets }) : stage
+  // only components get it (not a plain tag); inside a fragment, only flat-capable
+  // boards (AutoStage with a `flat`) do, so the 3D stages there behave as before
+  const withInsets = (el) => (isValidElement(el) && el.type !== Fragment && typeof el.type !== 'string' ? cloneElement(el, { insets }) : el)
+  const stageEl =
+    isValidElement(stage) && stage.type === Fragment
+      ? cloneElement(stage, {}, ...Children.toArray(stage.props.children).map((el) => (el?.props?.flat ? withInsets(el) : el)))
+      : withInsets(stage)
   return (
     <div className="mt-2 grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
       <section
@@ -50,7 +56,7 @@ export function StageLayout({ stage, top, bottom, aside, overlay, sky = 'linear-
           <div ref={topRef} className="flex items-start justify-between gap-2">{top}</div>
           <div ref={bottomRef} className="flex flex-col items-center gap-2">{bottom}</div>
         </div>
-        {stageRef && <ViewButtons stageRef={stageRef} />}
+        {stageRef && !phone && <ViewButtons stageRef={stageRef} />}
         {overlay}
       </section>
       {aside && <aside className="flex min-w-0 flex-col gap-3 lg:max-h-[calc(100svh-7.5rem)] lg:overflow-y-auto lg:pr-1">{aside}</aside>}

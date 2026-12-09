@@ -8,7 +8,8 @@ import { motion } from 'motion/react'
 import { AnimatedNumber, softSpring, spring } from '../lib/motion'
 import Avatar from '../components/Avatar'
 import { EndActions, winnerTitle } from '../components/EndActions'
-import Stage3D from '../components/stage/Stage3D'
+import AutoStage from '../components/stage/AutoStage'
+import GuessWhoFlat from './flat/GuessWhoFlat'
 import { Banner, BigAction, Flash, Plates, StageLayout, useFlash, useViewKeys } from '../components/stage/hud'
 import { cssColor } from '../lib/three/kit'
 
@@ -114,7 +115,7 @@ function Play({ game, me, send, colorOf, error, errorId }) {
       sky="linear-gradient(#F1EBF7, #DCCFEA)"
       stage={
         <>
-          <Stage3D ref={stageRef} load={load} state={state} onPick={onPick} label="Tu tablero de Adivina quién en 3D" />
+          <AutoStage flat={GuessWhoFlat} ref={stageRef} load={load} state={state} onPick={onPick} label="Tu tablero de Adivina quién en 3D" />
           <div ref={portraitBox} hidden aria-hidden="true">
             {game.characters.map((c) => <div key={c.id} data-id={c.id}><Avatar c={c} zoom /></div>)}
           </div>

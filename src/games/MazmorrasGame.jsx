@@ -9,7 +9,8 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import Stage3D from '../components/stage/Stage3D'
+import AutoStage from '../components/stage/AutoStage'
+import MazmorrasFlat from './flat/MazmorrasFlat'
 import { Banner, Flash, Panel, Plates, StageLayout, useFlash, useViewKeys } from '../components/stage/hud'
 import { EndActions } from '../components/EndActions'
 import { cssColor } from '../lib/three/kit'
@@ -144,7 +145,7 @@ export default function MazmorrasGame({ room, me, send, colorOf, error, errorId 
       <StageLayout
         stageRef={stageRef}
         sky={SKY}
-        stage={<Stage3D ref={stageRef} load={load} state={state} onPick={onPick} label="Mazmorra en 3D" />}
+        stage={<AutoStage flat={MazmorrasFlat} ref={stageRef} load={load} state={state} onPick={onPick} label="Mazmorra en 3D" />}
         top={
           <>
             <Plates players={plates} />

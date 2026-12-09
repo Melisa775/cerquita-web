@@ -3,7 +3,8 @@
  * usable dice, pick which one first in the dice tray (or let the first one go).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import Stage3D from '../components/stage/Stage3D'
+import AutoStage from '../components/stage/AutoStage'
+import ParquesFlat from './flat/ParquesFlat'
 import { Banner, BigAction, DiceTray, Flash, LogList, Panel, Plates, StageLayout, useFlash, useViewKeys } from '../components/stage/hud'
 import { EndActions } from '../components/EndActions'
 import { cssColor } from '../lib/three/kit'
@@ -92,7 +93,7 @@ export default function ParquesGame({ room, me, send, colorOf, error, errorId })
     <StageLayout
       stageRef={stageRef}
       sky="linear-gradient(#F3EAD9, #E2D3B6)"
-      stage={<Stage3D ref={stageRef} load={load} state={state} onPick={onPick} label="Tablero de parqués en 3D" />}
+      stage={<AutoStage flat={ParquesFlat} ref={stageRef} load={load} state={state} onPick={onPick} label="Tablero de parqués en 3D" />}
       top={
         <>
           <Plates players={plates} />

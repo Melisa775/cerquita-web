@@ -13,6 +13,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { animate } from 'animejs'
 import Board3D from './colonos/Board3D'
+import ColonosFlat from './flat/ColonosFlat'
+import { useIsPhone } from '../components/stage/flat'
 import { useSoundOn } from '../hooks/useSoundOn'
 import { MuteButton } from '../components/stage/hud'
 import { AnimatedNumber, softSpring, spring } from '../lib/motion'
@@ -69,6 +71,7 @@ export default function ColonosGame({ room, me, send, colorOf, error, errorId })
     return () => clearTimeout(id)
   }, [flash])
 
+  const phone = useIsPhone() // phones get the flat island
   const colors = useMemo(() => Object.fromEntries(game.players.map((p) => [p, cssColor(colorOf(p))])), [game.players, colorOf])
   const sceneState = useMemo(
     () => ({ board: game.board, buildings: game.buildings, roads: game.roads, colors, me, targets }),
@@ -121,7 +124,7 @@ export default function ColonosGame({ room, me, send, colorOf, error, errorId })
     <div className="mt-2 grid gap-4 lg:grid-cols-[minmax(0,1fr)_23rem] xl:grid-cols-[minmax(0,1fr)_25rem]">
       {/* --- the stage: 3D island with the HUD on top --------------------- */}
       <section className="relative h-[min(72svh,42rem)] min-h-[24rem] overflow-hidden rounded-[2rem] shadow-[0_24px_60px_-30px_rgba(34,37,46,.6)] lg:h-[calc(100svh-7.5rem)] lg:max-h-none" style={{ background: 'linear-gradient(#BFE3F2, #8FCBE8)' }}>
-        <Board3D ref={board} state={sceneState} onPick={onPick} />
+        {phone ? <ColonosFlat state={sceneState} onPick={onPick} /> : <Board3D ref={board} state={sceneState} onPick={onPick} />}
 
         <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 sm:p-4">
           <div className="flex items-start justify-between gap-2">
@@ -165,7 +168,7 @@ export default function ColonosGame({ room, me, send, colorOf, error, errorId })
           </div>
         </div>
 
-        <ViewButtons board={board} />
+        {!phone && <ViewButtons board={board} />}
         {finished && <Finish game={game} me={me} send={send} colorOf={colorOf} />}
       </section>
 

@@ -7,7 +7,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { AnimatedNumber, Confetti } from '../lib/motion'
 import { CONFETTI_COLORS, EndActions } from '../components/EndActions'
-import Stage3D from '../components/stage/Stage3D'
+import AutoStage from '../components/stage/AutoStage'
+import GolfFlat from './flat/GolfFlat'
 import { Banner, BigAction, Flash, Panel, Plates, StageLayout, useFlash, useViewKeys } from '../components/stage/hud'
 import { cssColor } from '../lib/three/kit'
 
@@ -109,7 +110,7 @@ export default function GolfGame({ room, me, send, colorOf, error, errorId, subs
     <StageLayout
       stageRef={stageRef}
       sky="linear-gradient(#E3F1E6, #BFDCC6)"
-      stage={<Stage3D ref={stageRef} load={load} state={state} onPick={onPick} label={`Hoyo ${game.hole + 1}: ${course.name}`} />}
+      stage={<AutoStage flat={GolfFlat} ref={stageRef} load={load} state={state} onPick={onPick} label={`Hoyo ${game.hole + 1}: ${course.name}`} />}
       overlay={
         <>
           {finished && game.winner === me && <Confetti colors={CONFETTI_COLORS} />}

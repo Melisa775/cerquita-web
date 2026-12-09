@@ -10,7 +10,8 @@ import { storage } from '../lib/api'
 import { motion } from 'motion/react'
 import { AnimatedNumber, softSpring, spring } from '../lib/motion'
 import { useRollingLetter } from '../hooks/useRollingLetter'
-import Stage3D from '../components/stage/Stage3D'
+import AutoStage from '../components/stage/AutoStage'
+import StopFlat from './flat/StopFlat'
 import { Panel, Plates, StageLayout } from '../components/stage/hud'
 import { cssColor } from '../lib/three/kit'
 
@@ -175,7 +176,7 @@ function Sheet({ room, me, send, left, colorOf }) {
       <StageLayout
         stageRef={stageRef}
         sky="linear-gradient(#F6EDE3, #E2CDB8)"
-        stage={<Stage3D ref={stageRef} load={load} state={state} onPick={onPick} label="Máquina de letras en 3D" />}
+        stage={<AutoStage flat={StopFlat} ref={stageRef} load={load} state={state} onPick={onPick} label="Máquina de letras en 3D" />}
         top={
           <>
             <Plates players={plates} />

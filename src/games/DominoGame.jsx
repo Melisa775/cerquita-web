@@ -5,7 +5,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import DominoTile from '../components/DominoTile'
 import { EndActions } from '../components/EndActions'
-import Stage3D from '../components/stage/Stage3D'
+import AutoStage from '../components/stage/AutoStage'
+import DominoFlat from './flat/DominoFlat'
 import { Banner, BigAction, Flash, LogList, Panel, Plates, StageLayout, useFlash, useViewKeys } from '../components/stage/hud'
 
 const sameTile = (t, u) => t && u && t[0] === u[0] && t[1] === u[1]
@@ -63,7 +64,7 @@ export default function DominoGame({ room, me, send, colorOf, error, errorId }) 
     <StageLayout
       stageRef={stageRef}
       sky="linear-gradient(#DCE8E1, #BFD3C8)"
-      stage={<Stage3D ref={stageRef} load={load} state={state} onPick={onPick} label="Mesa de dominó en 3D" />}
+      stage={<AutoStage flat={DominoFlat} ref={stageRef} load={load} state={state} onPick={onPick} label="Mesa de dominó en 3D" />}
       top={
         <>
           <Plates players={plates} />

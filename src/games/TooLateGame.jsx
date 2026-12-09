@@ -7,7 +7,8 @@ import { EndActions, winnerTitle } from '../components/EndActions'
 import { useCountdown } from '../hooks/useCountdown'
 import { AnimatePresence, motion } from 'motion/react'
 import { AnimatedNumber, softSpring, spring } from '../lib/motion'
-import Stage3D from '../components/stage/Stage3D'
+import AutoStage from '../components/stage/AutoStage'
+import TooLateFlat from './flat/TooLateFlat'
 import { Panel, Plates, StageLayout, useViewKeys } from '../components/stage/hud'
 import { cssColor } from '../lib/three/kit'
 
@@ -92,7 +93,7 @@ function Board({ room, me, send, colorOf }) {
     <StageLayout
       stageRef={stageRef}
       sky="linear-gradient(#F7EEE7, #E5CFC2)"
-      stage={<Stage3D ref={stageRef} load={load} state={state} onPick={onPick} label="Botones de letras en 3D" />}
+      stage={<AutoStage flat={TooLateFlat} ref={stageRef} load={load} state={state} onPick={onPick} label="Botones de letras en 3D" />}
       top={
         <>
           <Plates players={plates} />
