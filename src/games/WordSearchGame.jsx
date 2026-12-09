@@ -5,7 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { AnimatedNumber, softSpring, spring } from '../lib/motion'
 import { EndActions, winnerTitle } from '../components/EndActions'
-import Stage3D from '../components/stage/Stage3D'
+import AutoStage from '../components/stage/AutoStage'
+import WordSearchFlat from './flat/WordSearchFlat'
 import { Flash, Panel, Plates, StageLayout, useViewKeys } from '../components/stage/hud'
 import { cssColor } from '../lib/three/kit'
 
@@ -89,7 +90,7 @@ function Play({ game, me, send, colorOf, error, errorId }) {
     <StageLayout
       stageRef={stageRef}
       sky="linear-gradient(#EEEAE2, #D6CFC2)"
-      stage={<Stage3D ref={stageRef} load={load} state={state} onPick={onPick} label="Sopa de letras en 3D" />}
+      stage={<AutoStage flat={WordSearchFlat} ref={stageRef} load={load} state={state} onPick={onPick} label="Sopa de letras en 3D" />}
       top={
         <>
           <Plates players={plates} />

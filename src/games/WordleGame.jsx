@@ -6,7 +6,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { AnimatedNumber, softSpring, spring } from '../lib/motion'
 import { EndActions, winnerTitle } from '../components/EndActions'
-import Stage3D from '../components/stage/Stage3D'
+import AutoStage from '../components/stage/AutoStage'
+import WordleFlat from './flat/WordleFlat'
 import { Banner, Flash, Panel, Plates, StageLayout } from '../components/stage/hud'
 
 const load = () => import('../lib/three/wordle3d.js')
@@ -140,7 +141,7 @@ function Play({ game, me, send, colorOf, error, errorId }) {
     <StageLayout
       stageRef={stageRef}
       sky="linear-gradient(#E8F0EA, #C9DCCF)"
-      stage={<Stage3D ref={stageRef} load={load} state={state} label="Tablero de Wordle en 3D" />}
+      stage={<AutoStage flat={WordleFlat} ref={stageRef} load={load} state={state} label="Tablero de Wordle en 3D" />}
       top={<Plates players={plates} />}
       bottom={
         game.phase === 'round_over' ? (

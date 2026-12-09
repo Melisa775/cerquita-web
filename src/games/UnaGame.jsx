@@ -7,7 +7,8 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import PlayingCard, { CARD_COLORS } from '../components/PlayingCard'
 import { EndActions } from '../components/EndActions'
-import Stage3D from '../components/stage/Stage3D'
+import AutoStage from '../components/stage/AutoStage'
+import UnaFlat from './flat/UnaFlat'
 import { cssColor } from '../lib/three/kit'
 import { Banner, BigAction, Flash, LogList, Panel, Plates, Sheet, StageLayout, useFlash, useViewKeys } from '../components/stage/hud'
 
@@ -73,7 +74,7 @@ export default function UnaGame({ room, me, send, colorOf, error, errorId }) {
     <StageLayout
       stageRef={stageRef}
       sky="linear-gradient(#E3E6F0, #C4CADC)"
-      stage={<Stage3D ref={stageRef} load={load} state={state} onPick={onPick} label="Mesa de Una en 3D" />}
+      stage={<AutoStage flat={UnaFlat} ref={stageRef} load={load} state={state} onPick={onPick} label="Mesa de Una en 3D" />}
       top={
         <>
           <Plates players={plates} />

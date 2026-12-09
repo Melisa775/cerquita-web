@@ -9,7 +9,8 @@ import { useCountdown } from '../hooks/useCountdown'
 import { EndActions, winnerTitle } from '../components/EndActions'
 import { motion } from 'motion/react'
 import { AnimatedNumber, softSpring, spring } from '../lib/motion'
-import Stage3D from '../components/stage/Stage3D'
+import AutoStage from '../components/stage/AutoStage'
+import CardsFlat from './flat/CardsFlat'
 import { Panel, Plates, StageLayout, useViewKeys } from '../components/stage/hud'
 import { cssColor } from '../lib/three/kit'
 
@@ -63,7 +64,7 @@ function Play({ room, me, send, colorOf }) {
     <StageLayout
       stageRef={stageRef}
       sky="linear-gradient(#EFE7DF, #D8C8BA)"
-      stage={<Stage3D ref={stageRef} load={load} state={state} label="Mesa de cartas en 3D" />}
+      stage={<AutoStage flat={CardsFlat} ref={stageRef} load={load} state={state} label="Mesa de cartas en 3D" />}
       top={<Plates players={plates} />}
       bottom={
         <div className="pointer-events-auto w-full max-w-xl">

@@ -9,6 +9,7 @@ import { Confetti, spring } from '../lib/motion'
 import { CONFETTI_COLORS } from '../components/EndActions'
 import ChessPiece, { PIECE_VALUES } from '../components/ChessPiece'
 import Stage3D from '../components/stage/Stage3D'
+import { FlatStage, useIsPhone } from '../components/stage/flat'
 import { useSoundOn } from '../hooks/useSoundOn'
 import { Banner, Flash, Plates, Sheet, StageLayout, useFlash, useViewKeys } from '../components/stage/hud'
 
@@ -16,19 +17,6 @@ const PROMOS = ['q', 'r', 'b', 'n']
 const FILES = 'abcdefgh'
 const sqIndex = (n) => (Number(n[1]) - 1) * 8 + FILES.indexOf(n[0])
 const load = () => import('../lib/three/chess3d.js')
-const PHONE_QUERY = '(max-width: 767px)'
-
-function useIsPhone() {
-  const [phone, setPhone] = useState(() => window.matchMedia?.(PHONE_QUERY).matches ?? false)
-  useEffect(() => {
-    const mq = window.matchMedia?.(PHONE_QUERY)
-    if (!mq) return
-    const onChange = () => setPhone(mq.matches)
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
-  return phone
-}
 
 export default function ChessGame({ room, me, send, colorOf: playerColor, error, errorId }) {
   const game = room.game
@@ -177,10 +165,7 @@ function Board2D({ game, myColor, myTurn, selected, onPick, insets }) {
   }
 
   return (
-    <div
-      className="absolute inset-x-0 flex items-center justify-center px-2"
-      style={{ top: insets?.top ?? 64, bottom: insets?.bottom ?? 96, containerType: 'size' }}
-    >
+    <FlatStage insets={insets}>
       <div
         className="grid grid-cols-8 grid-rows-8 overflow-hidden rounded-xl shadow-[0_12px_30px_-12px_rgba(34,37,46,.55)]"
         style={{ width: 'min(100cqw, 100cqh)', height: 'min(100cqw, 100cqh)' }}
@@ -219,7 +204,7 @@ function Board2D({ game, myColor, myTurn, selected, onPick, insets }) {
           }),
         )}
       </div>
-    </div>
+    </FlatStage>
   )
 }
 

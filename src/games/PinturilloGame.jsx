@@ -10,6 +10,7 @@ import DrawingCanvas from '../components/DrawingCanvas'
 import TimerBar from '../components/TimerBar'
 import { EndActions, winnerTitle } from '../components/EndActions'
 import Stage3D from '../components/stage/Stage3D'
+import { useIsPhone } from '../components/stage/flat'
 import { Plates, StageLayout, useViewKeys } from '../components/stage/hud'
 import { cssColor } from '../lib/three/kit'
 
@@ -90,6 +91,7 @@ function Play({ game, me, send, colorOf, error, errorId, subscribe }) {
   const [surface, setSurface] = useState(null)
   useLayoutEffect(() => setSurface(paperBox.current?.querySelector('canvas') ?? null), [])
   const stageRef = useRef(null)
+  const phone = useIsPhone() // phones draw straight on the flat canvas, no 3D easel
   useViewKeys(stageRef)
   const frame = useMemo(() => cssColor(colorOf(game.drawer)), [colorOf, game.drawer])
   const state = useMemo(() => (surface ? { surface, canDraw: !!canvasTool, frame, turn: game.turn } : null), [surface, canvasTool, frame, game.turn])
@@ -106,12 +108,17 @@ function Play({ game, me, send, colorOf, error, errorId, subscribe }) {
 
   return (
     <StageLayout
-      stageRef={stageRef}
+      stageRef={phone ? undefined : stageRef}
       sky="linear-gradient(#F5EFE7, #E1D3C2)"
       stage={
         <>
-          <Stage3D ref={stageRef} load={load} state={state} label="Caballete con el dibujo en 3D" />
-          <div ref={paperBox} aria-hidden="true" className="pointer-events-none fixed -left-[9999px] top-0 w-[800px]">
+          {!phone && <Stage3D ref={stageRef} load={load} state={state} label="Caballete con el dibujo en 3D" />}
+          <div
+            ref={paperBox}
+            aria-hidden={phone ? undefined : 'true'}
+            className={phone ? 'absolute inset-x-3 top-[4.5rem] rounded-[1.25rem] p-1.5 shadow-[0_18px_40px_-18px_rgba(34,37,46,.6)]' : 'pointer-events-none fixed -left-[9999px] top-0 w-[800px]'}
+            style={phone ? { background: frame } : undefined}
+          >
             <DrawingCanvas
               strokes={game.strokes}
               subscribe={isDrawer ? localSubscribe : subscribe}

@@ -6,7 +6,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { AnimatedNumber, softSpring } from '../lib/motion'
 import { EndActions, winnerTitle } from '../components/EndActions'
-import Stage3D from '../components/stage/Stage3D'
+import AutoStage from '../components/stage/AutoStage'
+import HangmanFlat from './flat/HangmanFlat'
 import { Panel, Plates, StageLayout, useViewKeys } from '../components/stage/hud'
 import { cssColor } from '../lib/three/kit'
 
@@ -52,7 +53,7 @@ function Play({ game, me, send, colorOf }) {
     <StageLayout
       stageRef={stageRef}
       sky="linear-gradient(#EEF2F5, #CFD9E1)"
-      stage={<Stage3D ref={stageRef} load={load} state={state} label="Ahorcado en 3D" />}
+      stage={<AutoStage flat={HangmanFlat} ref={stageRef} load={load} state={state} label="Ahorcado en 3D" />}
       top={
         <>
           <Plates players={plates} />

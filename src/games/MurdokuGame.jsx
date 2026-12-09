@@ -8,7 +8,8 @@ import { motion } from 'motion/react'
 import { AnimatedNumber, softSpring, spring } from '../lib/motion'
 import Avatar from '../components/Avatar'
 import { EndActions, winnerTitle } from '../components/EndActions'
-import Stage3D from '../components/stage/Stage3D'
+import AutoStage from '../components/stage/AutoStage'
+import MurdokuFlat from './flat/MurdokuFlat'
 import { Banner, Panel, Plates, StageLayout, useViewKeys } from '../components/stage/hud'
 import { cssColor } from '../lib/three/kit'
 
@@ -132,7 +133,7 @@ function Play({ game, me, send, colorOf }) {
       sky="linear-gradient(#F2ECE2, #DCCFBC)"
       stage={
         <>
-          <Stage3D ref={stageRef} load={load} state={state} onPick={onPick} label="Plano de la escena en 3D" />
+          <AutoStage flat={MurdokuFlat} ref={stageRef} load={load} state={state} onPick={onPick} label="Plano de la escena en 3D" />
           <div ref={portraitBox} hidden aria-hidden="true">
             {game.people.map((p) => <div key={p.index} data-id={p.index}><Avatar c={p} zoom /></div>)}
           </div>

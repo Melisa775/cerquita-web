@@ -8,7 +8,8 @@ import { AnimatedNumber, Confetti, spring } from '../lib/motion'
 import { CONFETTI_COLORS } from '../components/EndActions'
 import { EndActions } from '../components/EndActions'
 import { preview } from '../lib/crosswords'
-import Stage3D from '../components/stage/Stage3D'
+import AutoStage from '../components/stage/AutoStage'
+import CrosswordsFlat from './flat/CrosswordsFlat'
 import { Banner, Flash, Plates, Sheet, StageLayout } from '../components/stage/hud'
 
 const load = () => import('../lib/three/crosswords3d.js')
@@ -125,7 +126,7 @@ export default function CrosswordsGame({ room, me, send, colorOf, error, errorId
     <StageLayout
       stageRef={stageRef}
       sky="linear-gradient(#EFE9DF, #D8CDBB)"
-      stage={<Stage3D ref={stageRef} load={load} state={state} onPick={stablePick} label="Tablero de palabras cruzadas en 3D" />}
+      stage={<AutoStage flat={CrosswordsFlat} ref={stageRef} load={load} state={state} onPick={stablePick} label="Tablero de palabras cruzadas en 3D" />}
       overlay={
         <>
           {game.last?.bingo && <Confetti key={game.history?.length} colors={CONFETTI_COLORS} count={45} />}

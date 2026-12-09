@@ -10,7 +10,8 @@ import ColorSliders from '../components/ColorSliders'
 import TimerBar from '../components/TimerBar'
 import { useCountdown } from '../hooks/useCountdown'
 import { hsbToCss, inkFor } from '../lib/color'
-import Stage3D from '../components/stage/Stage3D'
+import AutoStage from '../components/stage/AutoStage'
+import ColorFlat from './flat/ColorFlat'
 import { Panel, Plates, StageLayout, useViewKeys } from '../components/stage/hud'
 import { cssColor } from '../lib/three/kit'
 
@@ -85,7 +86,7 @@ function Bench({ game, state, top, bottom, aside }) {
     <StageLayout
       stageRef={stageRef}
       sky="linear-gradient(#F4EFE8, #DCD0C2)"
-      stage={<Stage3D ref={stageRef} load={load} state={state} label="Latas de pintura en 3D" />}
+      stage={<AutoStage flat={ColorFlat} ref={stageRef} load={load} state={state} label="Latas de pintura en 3D" />}
       top={top}
       bottom={bottom}
       aside={

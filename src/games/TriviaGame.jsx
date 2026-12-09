@@ -10,6 +10,7 @@ import { useCountdown } from '../hooks/useCountdown'
 import { EndActions } from '../components/EndActions'
 import { CATEGORIES, CATEGORY_META, CategoryIcon, CrownBadge, WHEEL } from '../lib/trivia'
 import Stage3D from '../components/stage/Stage3D'
+import { useIsPhone } from '../components/stage/flat'
 import { Panel, Plates, StageLayout, useViewKeys } from '../components/stage/hud'
 import { cssColor } from '../lib/three/kit'
 
@@ -53,6 +54,7 @@ function useIconMarkup() {
 function Play({ room, me, send, colorOf }) {
   const game = room.game
   const stageRef = useRef(null)
+  const phone = useIsPhone() // phones get the flat wheel
   useViewKeys(stageRef)
   const [icons, hiddenIcons] = useIconMarkup()
   const colors = useMemo(() => Object.fromEntries(WHEEL.map((c) => [c, cssColor(CATEGORY_META[c].color)])), [])
@@ -74,11 +76,17 @@ function Play({ room, me, send, colorOf }) {
 
   return (
     <StageLayout
-      stageRef={stageRef}
+      stageRef={phone ? undefined : stageRef}
       sky="linear-gradient(#F0ECF7, #D6CDE8)"
       stage={
         <>
-          <Stage3D ref={stageRef} load={load} state={state} label="Ruleta de categorías en 3D" />
+          {phone ? (
+            <div className={`absolute inset-x-0 flex justify-center px-6 transition-all duration-500 ${asking ? 'top-16 opacity-40' : 'top-20'}`}>
+              <Wheel spinId={game.spinId} slot={game.slot} seconds={game.spinSeconds} className={asking ? 'max-w-[9rem]' : 'max-w-[17rem]'} />
+            </div>
+          ) : (
+            <Stage3D ref={stageRef} load={load} state={state} label="Ruleta de categorías en 3D" />
+          )}
           {hiddenIcons}
         </>
       }
