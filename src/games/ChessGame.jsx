@@ -1,7 +1,7 @@
 /**
- * Chess on the 3D stage. Tap one of your pieces to see where it can go and
- * tap a glowing square to move. Clocks, offers and the move list live in the
- * side panel; the board turns around when you play black.
+ * Chess on the 3D stage (a flat 2D board on phones). Tap one of your pieces to
+ * see where it can go and tap a glowing square to move. Clocks, offers and the
+ * move list live in the side panel; the board turns around when you play black.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
@@ -16,6 +16,19 @@ const PROMOS = ['q', 'r', 'b', 'n']
 const FILES = 'abcdefgh'
 const sqIndex = (n) => (Number(n[1]) - 1) * 8 + FILES.indexOf(n[0])
 const load = () => import('../lib/three/chess3d.js')
+const PHONE_QUERY = '(max-width: 767px)'
+
+function useIsPhone() {
+  const [phone, setPhone] = useState(() => window.matchMedia?.(PHONE_QUERY).matches ?? false)
+  useEffect(() => {
+    const mq = window.matchMedia?.(PHONE_QUERY)
+    if (!mq) return
+    const onChange = () => setPhone(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+  return phone
+}
 
 export default function ChessGame({ room, me, send, colorOf: playerColor, error, errorId }) {
   const game = room.game
@@ -28,6 +41,7 @@ export default function ChessGame({ room, me, send, colorOf: playerColor, error,
   const [selected, setSelected] = useState(null)
   const [promo, setPromo] = useState(null) // { from, to }
   const stageRef = useRef(null)
+  const phone = useIsPhone()
   useViewKeys(stageRef)
 
   useEffect(() => {
@@ -83,9 +97,15 @@ export default function ChessGame({ room, me, send, colorOf: playerColor, error,
   return (
     <>
       <StageLayout
-        stageRef={stageRef}
+        stageRef={phone ? undefined : stageRef}
         sky="linear-gradient(#E6DDCE, #CFC2AC)"
-        stage={<Stage3D ref={stageRef} load={load} state={state} onPick={onPick} label="Tablero de ajedrez en 3D" />}
+        stage={
+          phone ? (
+            <Board2D game={game} myColor={myColor} myTurn={myTurn} selected={selected} onPick={onPick} />
+          ) : (
+            <Stage3D ref={stageRef} load={load} state={state} onPick={onPick} label="Tablero de ajedrez en 3D" />
+          )
+        }
         top={
           <>
             <Plates players={plates} />
@@ -136,6 +156,72 @@ export default function ChessGame({ room, me, send, colorOf: playerColor, error,
   )
 }
 ChessGame.showsErrors = true
+
+/* --- flat board (phones) ---------------------------------------------------- */
+
+const LIGHT_SQ = '#E8E2D4'
+const DARK_SQ = '#7C9893'
+
+function Board2D({ game, myColor, myTurn, selected, onPick, insets }) {
+  const ranks = myColor === 'b' ? [1, 2, 3, 4, 5, 6, 7, 8] : [8, 7, 6, 5, 4, 3, 2, 1]
+  const files = myColor === 'b' ? [...FILES].reverse() : [...FILES]
+  const legal = game.legal ?? {}
+  const targets = selected ? legal[selected] ?? [] : []
+  const showHints = game.options?.hints !== false
+
+  const tap = (id) => {
+    if (!myTurn) return
+    if (selected && targets.includes(id)) return onPick({ kind: 'target', id })
+    if (legal[id]) return onPick({ kind: 'square', id })
+    if (selected) onPick({ kind: 'square', id: selected }) // tapping elsewhere drops the selection
+  }
+
+  return (
+    <div
+      className="absolute inset-x-0 flex items-center justify-center px-2"
+      style={{ top: insets?.top ?? 64, bottom: insets?.bottom ?? 96, containerType: 'size' }}
+    >
+      <div
+        className="grid grid-cols-8 grid-rows-8 overflow-hidden rounded-xl shadow-[0_12px_30px_-12px_rgba(34,37,46,.55)]"
+        style={{ width: 'min(100cqw, 100cqh)', height: 'min(100cqw, 100cqh)' }}
+        role="grid"
+        aria-label="Tablero de ajedrez"
+      >
+        {ranks.map((r, ri) =>
+          files.map((f, fi) => {
+            const id = `${f}${r}`
+            const piece = game.board[sqIndex(id)]
+            const dark = (FILES.indexOf(f) + r) % 2 === 1 // a1 is dark
+            const isTarget = targets.includes(id)
+            const isLast = game.lastMove && (game.lastMove.from === id || game.lastMove.to === id)
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => tap(id)}
+                aria-label={`${id}${piece ? ` ${piece}` : ''}`}
+                className="relative flex items-center justify-center"
+                style={{ background: dark ? DARK_SQ : LIGHT_SQ }}
+              >
+                {isLast && <span className="absolute inset-0" style={{ background: 'rgba(247, 201, 72, .45)' }} />}
+                {game.check === id && <span className="absolute inset-0" style={{ background: 'radial-gradient(circle, rgba(214,48,49,.85), rgba(214,48,49,0) 75%)' }} />}
+                {selected === id && <span className="absolute inset-0 ring-4 ring-inset ring-ink/70" />}
+                {piece && <ChessPiece piece={piece} className="relative h-[88%] w-[88%]" />}
+                {isTarget && showHints && (
+                  <span
+                    className={`absolute rounded-full ${piece ? 'inset-[6%] border-[3px] border-ink/45' : 'h-[30%] w-[30%] bg-ink/35'}`}
+                  />
+                )}
+                {fi === 0 && <span className={`absolute left-0.5 top-0 text-[9px] font-bold ${dark ? 'text-white/80' : 'text-ink/50'}`}>{r}</span>}
+                {ri === 7 && <span className={`absolute bottom-0 right-0.5 text-[9px] font-bold ${dark ? 'text-white/80' : 'text-ink/50'}`}>{f}</span>}
+              </button>
+            )
+          }),
+        )}
+      </div>
+    </div>
+  )
+}
 
 /* --- clock and side panel ------------------------------------------------- */
 
